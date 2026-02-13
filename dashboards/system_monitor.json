@@ -1,0 +1,226 @@
+{
+  "views": [
+    {
+      "title": "System",
+      "path": "system",
+      "icon": "mdi:raspberry-pi",
+      "type": "custom:grid-layout",
+      "layout": {
+        "grid-template-columns": "2fr 1fr",
+        "grid-template-rows": "auto",
+        "grid-gap": "16px"
+      },
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "view_layout": {
+            "grid-column": 1
+          },
+          "cards": [
+            {
+              "type": "custom:mod-card",
+              "card_mod": {
+                "style": "ha-card {\n  border: 2px solid #3b3b3b;\n  border-radius: 12px;\n  padding: 16px;\n}\n"
+              },
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "markdown",
+                    "content": "## Raspberry Pi"
+                  },
+                  {
+                    "type": "horizontal-stack",
+                    "cards": [
+                      {
+                        "type": "gauge",
+                        "entity": "sensor.system_monitor_processor_use",
+                        "name": "CPU",
+                        "min": 0,
+                        "max": 100,
+                        "severity": {
+                          "green": 0,
+                          "yellow": 60,
+                          "red": 80
+                        },
+                        "needle": true
+                      },
+                      {
+                        "type": "gauge",
+                        "entity": "sensor.system_monitor_memory_usage",
+                        "name": "Memory",
+                        "min": 0,
+                        "max": 100,
+                        "severity": {
+                          "green": 0,
+                          "yellow": 70,
+                          "red": 85
+                        },
+                        "needle": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "entities",
+                    "title": "System Details",
+                    "entities": [
+                      {
+                        "entity": "sensor.system_monitor_processor_use",
+                        "name": "CPU Usage"
+                      },
+                      {
+                        "entity": "sensor.system_monitor_processor_temperature",
+                        "name": "CPU Temperature"
+                      },
+                      {
+                        "entity": "sensor.system_monitor_memory_usage",
+                        "name": "Memory Usage"
+                      },
+                      {
+                        "entity": "sensor.system_monitor_memory_use",
+                        "name": "Memory Used"
+                      },
+                      {
+                        "entity": "sensor.system_monitor_memory_free",
+                        "name": "Memory Free"
+                      },
+                      {
+                        "entity": "sensor.system_monitor_disk_free",
+                        "name": "Disk Free"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "history-graph",
+                    "title": "CPU & Memory (24h)",
+                    "hours_to_show": 24,
+                    "entities": [
+                      {
+                        "entity": "sensor.system_monitor_processor_use",
+                        "name": "CPU"
+                      },
+                      {
+                        "entity": "sensor.system_monitor_memory_usage",
+                        "name": "Memory"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "history-graph",
+                    "title": "Temperature (24h)",
+                    "hours_to_show": 24,
+                    "entities": [
+                      {
+                        "entity": "sensor.system_monitor_processor_temperature",
+                        "name": "CPU Temp"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "vertical-stack",
+          "view_layout": {
+            "grid-column": 2
+          },
+          "cards": [
+            {
+              "type": "custom:mod-card",
+              "card_mod": {
+                "style": "ha-card {\n  border: 2px solid #3b3b3b;\n  border-radius: 12px;\n  padding: 16px;\n}\n"
+              },
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "markdown",
+                    "content": "## UPS"
+                  },
+                  {
+                    "type": "horizontal-stack",
+                    "cards": [
+                      {
+                        "type": "gauge",
+                        "entity": "sensor.rack_ups_battery_charge",
+                        "name": "Battery",
+                        "min": 0,
+                        "max": 100,
+                        "severity": {
+                          "green": 50,
+                          "yellow": 25,
+                          "red": 10
+                        },
+                        "needle": true
+                      },
+                      {
+                        "type": "gauge",
+                        "entity": "sensor.rack_ups_load",
+                        "name": "UPS Load",
+                        "min": 0,
+                        "max": 100,
+                        "severity": {
+                          "green": 0,
+                          "yellow": 60,
+                          "red": 80
+                        },
+                        "needle": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "entities",
+                    "title": "UPS Status",
+                    "entities": [
+                      {
+                        "entity": "sensor.rack_ups_status",
+                        "name": "Status"
+                      },
+                      {
+                        "entity": "sensor.rack_ups_battery_charge",
+                        "name": "Battery Charge"
+                      },
+                      {
+                        "entity": "sensor.rack_ups_battery_runtime",
+                        "name": "Runtime Remaining"
+                      },
+                      {
+                        "entity": "sensor.rack_ups_battery_voltage",
+                        "name": "Battery Voltage"
+                      },
+                      {
+                        "entity": "sensor.rack_ups_load",
+                        "name": "Load"
+                      },
+                      {
+                        "entity": "sensor.rack_ups_input_voltage",
+                        "name": "Input Voltage"
+                      },
+                      {
+                        "entity": "sensor.rack_ups_output_voltage",
+                        "name": "Output Voltage"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "history-graph",
+                    "title": "UPS Runtime (24h)",
+                    "hours_to_show": 24,
+                    "entities": [
+                      {
+                        "entity": "sensor.rack_ups_battery_runtime",
+                        "name": "Runtime"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

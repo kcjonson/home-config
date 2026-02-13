@@ -1,0 +1,148 @@
+# Hydroponic Tower Dashboard
+#
+# To use this dashboard in Home Assistant:
+#
+#   Option A: Add as a new dashboard
+#     1. Go to Settings > Dashboards > Add Dashboard
+#     2. Choose "New dashboard from scratch"
+#     3. Open the dashboard, click the pencil icon (edit)
+#     4. Click three dots > Raw configuration editor
+#     5. Paste the contents of the "views:" section below
+#
+#   Option B: Add as a view to an existing dashboard
+#     1. Open your dashboard in edit mode
+#     2. Click three dots > Raw configuration editor
+#     3. Add the view from the "views:" section to your views list
+#
+# NOTE: Replace switch.hydroponic_pump and switch.hydro_light with your
+#       actual device entity IDs (must match hydro_tower.yaml package).
+
+title: Hydro Tower
+views:
+  - title: Hydro Tower
+    path: hydro-tower
+    icon: mdi:sprout
+    type: sections
+    sections:
+
+      # -----------------------------------------------------------------------
+      # Status & Controls
+      # -----------------------------------------------------------------------
+      - title: Controls
+        type: grid
+        cards:
+
+          - type: entities
+            title: System
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.hydro_pump_enabled
+                name: Pump Schedule
+              - entity: input_boolean.hydro_light_enabled
+                name: Light Schedule
+              - type: divider
+              - entity: switch.hydroponic_pump
+                name: Pump (actual)
+              - entity: switch.hydro_light
+                name: Light (actual)
+
+          - type: entities
+            title: Status
+            show_header_toggle: false
+            entities:
+              - entity: sensor.hydro_pump_phase
+                name: Pump Phase
+              - entity: sensor.hydro_pump_period
+                name: Current Period
+              - entity: sensor.hydro_pump_schedule
+                name: Active Schedule
+              - entity: timer.hydro_pump_on
+                name: ON Timer
+              - entity: timer.hydro_pump_off
+                name: OFF Timer
+
+      # -----------------------------------------------------------------------
+      # Schedule Configuration
+      # -----------------------------------------------------------------------
+      - title: Pump Schedule
+        type: grid
+        cards:
+
+          - type: entities
+            title: Daytime Cycle
+            show_header_toggle: false
+            entities:
+              - entity: input_number.hydro_pump_day_on
+                name: ON duration
+              - entity: input_number.hydro_pump_day_off
+                name: OFF duration
+
+          - type: entities
+            title: Nighttime Cycle
+            show_header_toggle: false
+            entities:
+              - entity: input_number.hydro_pump_night_on
+                name: ON duration
+              - entity: input_number.hydro_pump_night_off
+                name: OFF duration
+
+          - type: entities
+            title: Light Schedule
+            show_header_toggle: false
+            entities:
+              - entity: input_datetime.hydro_light_on_time
+                name: Turn ON at
+              - entity: input_datetime.hydro_light_off_time
+                name: Turn OFF at
+
+      # -----------------------------------------------------------------------
+      # History - Pump & Light Activity
+      # -----------------------------------------------------------------------
+      - title: History
+        type: grid
+        cards:
+
+          - type: history-graph
+            title: Pump Activity (24h)
+            hours_to_show: 24
+            entities:
+              - entity: switch.hydroponic_pump
+                name: Pump
+
+          - type: history-graph
+            title: Light Activity (24h)
+            hours_to_show: 24
+            entities:
+              - entity: switch.hydro_light
+                name: Light
+
+      # -----------------------------------------------------------------------
+      # Sensors (future - uncomment as you add hardware)
+      # -----------------------------------------------------------------------
+      # - title: Sensors
+      #   type: grid
+      #   cards:
+      #
+      #     - type: sensor
+      #       entity: sensor.hydro_water_temp
+      #       name: Water Temperature
+      #       graph: line
+      #       hours_to_show: 48
+      #
+      #     - type: sensor
+      #       entity: sensor.hydro_water_level
+      #       name: Water Level
+      #       graph: line
+      #       hours_to_show: 48
+      #
+      #     - type: sensor
+      #       entity: sensor.hydro_ph
+      #       name: pH
+      #       graph: line
+      #       hours_to_show: 168
+      #
+      #     - type: sensor
+      #       entity: sensor.hydro_ec
+      #       name: EC
+      #       graph: line
+      #       hours_to_show: 168

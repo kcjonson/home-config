@@ -1,0 +1,796 @@
+{
+  "title": "Rooms",
+  "views": [
+    {
+      "title": "All Rooms",
+      "path": "all-rooms",
+      "type": "sections",
+      "sections": [
+        {
+          "type": "grid",
+          "title": "TV Room",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "tv_room",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "tv_room",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "tv_room",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "tv_room",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "tv_room",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "tv_room",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "tv_room",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Basement Office",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "basement_office",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "basement_office",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "basement_office",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "basement_office",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "basement_office",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "basement_office",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "basement_office",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Kitchen",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "kitchen",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "kitchen",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "kitchen",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "kitchen",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "kitchen",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "kitchen",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "kitchen",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Living Room",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "living_room",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "living_room",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "living_room",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "living_room",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "living_room",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "living_room",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "living_room",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Dining Room",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "dining_room",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "dining_room",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "dining_room",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "dining_room",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "dining_room",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "dining_room",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "dining_room",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Bedroom",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "bedroom",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "bedroom",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "bedroom",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "bedroom",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "bedroom",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "bedroom",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "bedroom",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Back Yard",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "back_yard",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "back_yard",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "back_yard",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "back_yard",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "back_yard",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "back_yard",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "back_yard",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Front Yard",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "show_empty": false,
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "area": "front_yard",
+                    "domain": "light"
+                  },
+                  {
+                    "area": "front_yard",
+                    "domain": "fan"
+                  },
+                  {
+                    "area": "front_yard",
+                    "domain": "climate"
+                  },
+                  {
+                    "area": "front_yard",
+                    "domain": "cover"
+                  },
+                  {
+                    "area": "front_yard",
+                    "domain": "lock"
+                  },
+                  {
+                    "area": "front_yard",
+                    "domain": "scene"
+                  },
+                  {
+                    "area": "front_yard",
+                    "domain": "switch"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "entity_id": "*_camera_*"
+                  },
+                  {
+                    "entity_id": "*_doorbell_*"
+                  },
+                  {
+                    "entity_id": "*_ssh_enabled"
+                  },
+                  {
+                    "entity_id": "*_analytics*"
+                  },
+                  {
+                    "entity_id": "*_insights*"
+                  },
+                  {
+                    "entity_id": "*_viewport_*"
+                  },
+                  {
+                    "entity_id": "*_mute"
+                  },
+                  {
+                    "entity_id": "*udm_se*"
+                  },
+                  {
+                    "entity_id": "switch.file_editor"
+                  },
+                  {
+                    "entity_id": "switch.matter_server"
+                  },
+                  {
+                    "entity_id": "switch.scrypted"
+                  },
+                  {
+                    "entity_id": "switch.get_hacs"
+                  },
+                  {
+                    "entity_id": "switch.advanced_ssh*"
+                  },
+                  {
+                    "entity_id": "switch.hacs*"
+                  },
+                  {
+                    "entity_id": "switch.*_pre_release"
+                  },
+                  {
+                    "entity_id": "switch.vocolinc_vp5x_1a64f6_outlet"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "friendly_name"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

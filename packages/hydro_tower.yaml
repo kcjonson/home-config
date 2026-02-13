@@ -1,0 +1,386 @@
+# Hydroponic Tower - Pump & Light Automation Package
+#
+# Controls a 15-slot 3D-printed hydroponic tower with:
+# - Cycled pump schedule (configurable on/off durations)
+# - Separate day/night pump timing
+# - Grow light schedule
+# - Master enable/disable toggle
+# - Dashboard-friendly entities with status and countdowns
+#
+# Setup:
+#   1. Copy this file to your HA config/packages/ directory
+#   2. Ensure packages are enabled in configuration.yaml:
+#        homeassistant:
+#          packages: !include_dir_named packages
+#   3. Replace switch.hydroponic_pump and switch.hydro_light entity IDs
+#      with your actual device entity IDs
+#   4. Restart Home Assistant
+#
+# Hardware entity IDs:
+#   Pump switch: switch.hydroponic_pump
+#   Light switch: switch.hydro_light (not yet set up)
+
+
+# =============================================================================
+# Input Booleans - Master Controls
+# =============================================================================
+
+input_boolean:
+  hydro_pump_enabled:
+    name: "Hydro Tower Pump"
+    icon: mdi:water-pump
+
+  hydro_light_enabled:
+    name: "Hydro Tower Light"
+    icon: mdi:lightbulb
+
+
+# =============================================================================
+# Input Numbers - Configurable Durations
+# =============================================================================
+
+input_number:
+  hydro_pump_day_on:
+    name: "Pump Day - ON (min)"
+    icon: mdi:timer
+    min: 1
+    max: 60
+    step: 1
+    initial: 15
+    unit_of_measurement: "min"
+    mode: slider
+
+  hydro_pump_day_off:
+    name: "Pump Day - OFF (min)"
+    icon: mdi:timer-off
+    min: 1
+    max: 60
+    step: 1
+    initial: 15
+    unit_of_measurement: "min"
+    mode: slider
+
+  hydro_pump_night_on:
+    name: "Pump Night - ON (min)"
+    icon: mdi:timer
+    min: 1
+    max: 60
+    step: 1
+    initial: 15
+    unit_of_measurement: "min"
+    mode: slider
+
+  hydro_pump_night_off:
+    name: "Pump Night - OFF (min)"
+    icon: mdi:timer-off
+    min: 1
+    max: 120
+    step: 1
+    initial: 45
+    unit_of_measurement: "min"
+    mode: slider
+
+
+# =============================================================================
+# Input Datetimes - Light Schedule
+# =============================================================================
+
+input_datetime:
+  hydro_light_on_time:
+    name: "Light ON Time"
+    icon: mdi:weather-sunny
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+
+  hydro_light_off_time:
+    name: "Light OFF Time"
+    icon: mdi:weather-night
+    has_date: false
+    has_time: true
+    initial: "22:00:00"
+
+
+# =============================================================================
+# Timers - Pump Cycle Engine
+# =============================================================================
+#
+# These two timers chain together to form the pump cycle:
+#   pump_on finishes -> turn pump OFF, start pump_off timer
+#   pump_off finishes -> turn pump ON, start pump_on timer
+#
+# restore: true ensures the cycle survives HA restarts.
+
+timer:
+  hydro_pump_on:
+    name: "Hydro Pump ON Timer"
+    restore: true
+
+  hydro_pump_off:
+    name: "Hydro Pump OFF Timer"
+    restore: true
+
+
+# =============================================================================
+# Template Sensors - Status for Dashboard
+# =============================================================================
+
+template:
+  - sensor:
+      - name: "Hydro Pump Phase"
+        unique_id: hydro_pump_phase
+        icon: mdi:water-pump
+        state: >
+          {% if is_state('input_boolean.hydro_pump_enabled', 'off') %}
+            Disabled
+          {% elif is_state('timer.hydro_pump_on', 'active') %}
+            Pumping
+          {% elif is_state('timer.hydro_pump_off', 'active') %}
+            Resting
+          {% else %}
+            Idle
+          {% endif %}
+
+      - name: "Hydro Pump Period"
+        unique_id: hydro_pump_period
+        icon: mdi:theme-light-dark
+        state: >
+          {% set on_time = states('input_datetime.hydro_light_on_time') %}
+          {% set off_time = states('input_datetime.hydro_light_off_time') %}
+          {% set now_time = now().strftime('%H:%M:%S') %}
+          {% if on_time <= now_time < off_time %}
+            Day
+          {% else %}
+            Night
+          {% endif %}
+
+      - name: "Hydro Pump Schedule"
+        unique_id: hydro_pump_schedule
+        icon: mdi:clock-outline
+        state: >
+          {% set period = states('sensor.hydro_pump_period') %}
+          {% if period == 'Day' %}
+            {{ states('input_number.hydro_pump_day_on') | int }}on / {{ states('input_number.hydro_pump_day_off') | int }}off
+          {% else %}
+            {{ states('input_number.hydro_pump_night_on') | int }}on / {{ states('input_number.hydro_pump_night_off') | int }}off
+          {% endif %}
+
+
+# =============================================================================
+# Automations
+# =============================================================================
+
+automation:
+
+  # ---------------------------------------------------------------------------
+  # Pump Cycle: ON timer finished -> turn pump off, start OFF timer
+  # ---------------------------------------------------------------------------
+  - id: hydro_pump_on_finished
+    alias: "Hydro Pump - ON Timer Finished"
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.hydro_pump_on
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hydro_pump_enabled
+        state: "on"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.hydroponic_pump
+      - action: timer.start
+        target:
+          entity_id: timer.hydro_pump_off
+        data:
+          duration: >
+            {% set period = states('sensor.hydro_pump_period') %}
+            {% if period == 'Day' %}
+              {{ (states('input_number.hydro_pump_day_off') | int * 60) }}
+            {% else %}
+              {{ (states('input_number.hydro_pump_night_off') | int * 60) }}
+            {% endif %}
+
+  # ---------------------------------------------------------------------------
+  # Pump Cycle: OFF timer finished -> turn pump on, start ON timer
+  # ---------------------------------------------------------------------------
+  - id: hydro_pump_off_finished
+    alias: "Hydro Pump - OFF Timer Finished"
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.hydro_pump_off
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hydro_pump_enabled
+        state: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.hydroponic_pump
+      - action: timer.start
+        target:
+          entity_id: timer.hydro_pump_on
+        data:
+          duration: >
+            {% set period = states('sensor.hydro_pump_period') %}
+            {% if period == 'Day' %}
+              {{ (states('input_number.hydro_pump_day_on') | int * 60) }}
+            {% else %}
+              {{ (states('input_number.hydro_pump_night_on') | int * 60) }}
+            {% endif %}
+
+  # ---------------------------------------------------------------------------
+  # Master Toggle: Enable -> start the cycle
+  # ---------------------------------------------------------------------------
+  - id: hydro_pump_enabled
+    alias: "Hydro Pump - Enabled"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.hydro_pump_enabled
+        to: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.hydroponic_pump
+      - action: timer.start
+        target:
+          entity_id: timer.hydro_pump_on
+        data:
+          duration: >
+            {% set period = states('sensor.hydro_pump_period') %}
+            {% if period == 'Day' %}
+              {{ (states('input_number.hydro_pump_day_on') | int * 60) }}
+            {% else %}
+              {{ (states('input_number.hydro_pump_night_on') | int * 60) }}
+            {% endif %}
+
+  # ---------------------------------------------------------------------------
+  # Master Toggle: Disable -> stop everything
+  # ---------------------------------------------------------------------------
+  - id: hydro_pump_disabled
+    alias: "Hydro Pump - Disabled"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.hydro_pump_enabled
+        to: "off"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.hydroponic_pump
+      - action: timer.cancel
+        target:
+          entity_id: timer.hydro_pump_on
+      - action: timer.cancel
+        target:
+          entity_id: timer.hydro_pump_off
+
+  # ---------------------------------------------------------------------------
+  # HA Restart Recovery: Resume cycle if enabled
+  # ---------------------------------------------------------------------------
+  # The timers have restore: true, so they resume on restart.
+  # This handles the edge case where HA restarts while the pump is
+  # supposed to be on but no timer is active (e.g., crash during transition).
+  - id: hydro_pump_startup_recovery
+    alias: "Hydro Pump - Startup Recovery"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hydro_pump_enabled
+        state: "on"
+      - condition: state
+        entity_id: timer.hydro_pump_on
+        state: "idle"
+      - condition: state
+        entity_id: timer.hydro_pump_off
+        state: "idle"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.hydroponic_pump
+      - action: timer.start
+        target:
+          entity_id: timer.hydro_pump_on
+        data:
+          duration: >
+            {% set period = states('sensor.hydro_pump_period') %}
+            {% if period == 'Day' %}
+              {{ (states('input_number.hydro_pump_day_on') | int * 60) }}
+            {% else %}
+              {{ (states('input_number.hydro_pump_night_on') | int * 60) }}
+            {% endif %}
+
+  # ---------------------------------------------------------------------------
+  # Light: Turn on at scheduled time
+  # ---------------------------------------------------------------------------
+  - id: hydro_light_on
+    alias: "Hydro Light - ON"
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.hydro_light_on_time
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hydro_light_enabled
+        state: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.hydro_light
+
+  # ---------------------------------------------------------------------------
+  # Light: Turn off at scheduled time
+  # ---------------------------------------------------------------------------
+  - id: hydro_light_off
+    alias: "Hydro Light - OFF"
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.hydro_light_off_time
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hydro_light_enabled
+        state: "on"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.hydro_light
+
+  # ---------------------------------------------------------------------------
+  # Light: Toggle enabled -> sync actual light state
+  # ---------------------------------------------------------------------------
+  - id: hydro_light_toggle
+    alias: "Hydro Light - Toggle Sync"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.hydro_light_enabled
+    actions:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_boolean.hydro_light_enabled
+                state: "on"
+              - condition: template
+                value_template: >
+                  {% set on_time = states('input_datetime.hydro_light_on_time') %}
+                  {% set off_time = states('input_datetime.hydro_light_off_time') %}
+                  {% set now_time = now().strftime('%H:%M:%S') %}
+                  {{ on_time <= now_time < off_time }}
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.hydro_light
+        default:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.hydro_light

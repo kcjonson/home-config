@@ -1,0 +1,132 @@
+{
+  "title": "Occupancy",
+  "views": [
+    {
+      "title": "Overview",
+      "path": "occupancy",
+      "icon": "mdi:home-account",
+      "type": "panel",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "history-graph",
+              "title": "Activity Timeline",
+              "hours_to_show": 24,
+              "entities": [
+                {
+                  "entity": "binary_sensor.person_in_house",
+                  "name": "Person Inside"
+                },
+                {
+                  "entity": "binary_sensor.motion_in_house",
+                  "name": "Motion Inside"
+                },
+                {
+                  "entity": "binary_sensor.person_outside",
+                  "name": "Person Outside"
+                }
+              ]
+            },
+            {
+              "type": "horizontal-stack",
+              "cards": [
+                {
+                  "type": "entities",
+                  "title": "Status",
+                  "state_color": true,
+                  "entities": [
+                    {
+                      "entity": "binary_sensor.person_in_house",
+                      "name": "Person in House",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.motion_in_house",
+                      "name": "Motion in House",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.person_outside",
+                      "name": "Person Outside",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "type": "divider"
+                    },
+                    {
+                      "entity": "sensor.last_indoor_activity",
+                      "name": "Last Indoor Activity"
+                    },
+                    {
+                      "entity": "sensor.minutes_since_indoor_activity",
+                      "name": "Minutes Since Activity"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:auto-entities",
+                  "card": {
+                    "type": "entities",
+                    "title": "Person in House",
+                    "state_color": true,
+                    "show_header_toggle": false
+                  },
+                  "filter": {
+                    "template": "{% set outside_areas = label_areas('outside') %} {% set outside_entities = outside_areas | map('area_entities') | sum(start=[]) %} {{ states.binary_sensor \n   | selectattr('entity_id', 'search', '_person_detected')\n   | rejectattr('entity_id', 'in', outside_entities)\n   | map(attribute='entity_id') \n   | list }}\n"
+                  },
+                  "options": {
+                    "secondary_info": "last-changed"
+                  },
+                  "sort": {
+                    "method": "last_changed",
+                    "reverse": true
+                  }
+                },
+                {
+                  "type": "custom:auto-entities",
+                  "card": {
+                    "type": "entities",
+                    "title": "Person Outside",
+                    "state_color": true,
+                    "show_header_toggle": false
+                  },
+                  "filter": {
+                    "template": "{% set outside_areas = label_areas('outside') %} {% set outside_entities = outside_areas | map('area_entities') | sum(start=[]) %} {{ states.binary_sensor \n   | selectattr('entity_id', 'search', '_person_detected')\n   | selectattr('entity_id', 'in', outside_entities)\n   | map(attribute='entity_id') \n   | list }}\n"
+                  },
+                  "options": {
+                    "secondary_info": "last-changed"
+                  },
+                  "sort": {
+                    "method": "last_changed",
+                    "reverse": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Motion in House",
+                "state_color": true,
+                "show_header_toggle": false
+              },
+              "filter": {
+                "template": "{% set outside_areas = label_areas('outside') %} {% set outside_entities = outside_areas | map('area_entities') | sum(start=[]) %} {% set our_sensors = ['binary_sensor.motion_in_house', 'binary_sensor.person_in_house', 'binary_sensor.person_outside'] %} {{ states.binary_sensor \n   | selectattr('attributes.device_class', 'defined')\n   | selectattr('attributes.device_class', 'eq', 'motion')\n   | rejectattr('entity_id', 'in', outside_entities)\n   | rejectattr('entity_id', 'in', our_sensors)\n   | map(attribute='entity_id') \n   | list }}\n"
+              },
+              "options": {
+                "secondary_info": "last-changed"
+              },
+              "sort": {
+                "method": "last_changed",
+                "reverse": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
