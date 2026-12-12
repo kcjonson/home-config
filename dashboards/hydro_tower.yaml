@@ -14,8 +14,9 @@
 #     2. Click three dots > Raw configuration editor
 #     3. Add the view from the "views:" section to your views list
 #
-# NOTE: Replace switch.hydroponic_pump and switch.hydro_light with your
-#       actual device entity IDs (must match hydro_tower.yaml package).
+# Hardware: Eve Energy Strip ("Upstairs Landing Hydroponic Energy Strip")
+#   Outlet 1 (Light): switch.upstairs_landing_hydroponic_garden_light
+#   Outlet 2 (Pump):  switch.upstairs_landing_hydroponic_garden_pump
 
 title: Hydro Tower
 views:
@@ -41,9 +42,9 @@ views:
               - entity: input_boolean.hydro_light_enabled
                 name: Light Schedule
               - type: divider
-              - entity: switch.hydroponic_pump
+              - entity: switch.upstairs_landing_hydroponic_garden_pump
                 name: Pump (actual)
-              - entity: switch.hydro_light
+              - entity: switch.upstairs_landing_hydroponic_garden_light
                 name: Light (actual)
 
           - type: entities
@@ -106,43 +107,37 @@ views:
             title: Pump Activity (24h)
             hours_to_show: 24
             entities:
-              - entity: switch.hydroponic_pump
+              - entity: switch.upstairs_landing_hydroponic_garden_pump
                 name: Pump
 
           - type: history-graph
             title: Light Activity (24h)
             hours_to_show: 24
             entities:
-              - entity: switch.hydro_light
+              - entity: switch.upstairs_landing_hydroponic_garden_light
                 name: Light
 
       # -----------------------------------------------------------------------
-      # Sensors (future - uncomment as you add hardware)
+      # Energy Monitoring (Eve Energy Strip)
       # -----------------------------------------------------------------------
-      # - title: Sensors
-      #   type: grid
-      #   cards:
-      #
-      #     - type: sensor
-      #       entity: sensor.hydro_water_temp
-      #       name: Water Temperature
-      #       graph: line
-      #       hours_to_show: 48
-      #
-      #     - type: sensor
-      #       entity: sensor.hydro_water_level
-      #       name: Water Level
-      #       graph: line
-      #       hours_to_show: 48
-      #
-      #     - type: sensor
-      #       entity: sensor.hydro_ph
-      #       name: pH
-      #       graph: line
-      #       hours_to_show: 168
-      #
-      #     - type: sensor
-      #       entity: sensor.hydro_ec
-      #       name: EC
-      #       graph: line
-      #       hours_to_show: 168
+      - title: Energy
+        type: grid
+        cards:
+
+          - type: sensor
+            entity: sensor.upstairs_landing_hydroponic_garden_power
+            name: Power Draw
+            graph: line
+            hours_to_show: 24
+
+          - type: entities
+            title: Energy Details
+            show_header_toggle: false
+            entities:
+              - entity: sensor.upstairs_landing_hydroponic_garden_volts
+                name: Voltage
+              - entity: sensor.upstairs_landing_hydroponic_garden_amps
+                name: Current
+              - entity: sensor.upstairs_landing_hydroponic_garden_energy
+                name: Total Energy
+

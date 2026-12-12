@@ -12,13 +12,13 @@
 #   2. Ensure packages are enabled in configuration.yaml:
 #        homeassistant:
 #          packages: !include_dir_named packages
-#   3. Replace switch.hydroponic_pump and switch.hydro_light entity IDs
-#      with your actual device entity IDs
-#   4. Restart Home Assistant
+#   3. Restart Home Assistant
 #
-# Hardware entity IDs:
-#   Pump switch: switch.hydroponic_pump
-#   Light switch: switch.hydro_light (not yet set up)
+# Hardware: Eve Energy Strip ("Upstairs Landing Hydroponic Energy Strip")
+#   Outlet 1 (Light): switch.upstairs_landing_hydroponic_garden_light
+#   Outlet 2 (Pump):  switch.upstairs_landing_hydroponic_garden_pump
+#   Outlet 3 (spare): switch.upstairs_landing_hydroponic_garden_outlet_3
+#   Energy sensors:    sensor.upstairs_landing_hydroponic_garden_{volts,amps,power,energy}
 
 
 # =============================================================================
@@ -173,7 +173,17 @@ template:
 automation:
 
   # ---------------------------------------------------------------------------
-  # Pump Cycle: ON timer finished -> turn pump off, start OFF timer
+  # Pump cycle hardening
+  # ---------------------------------------------------------------------------
+  # Each handoff starts the next timer BEFORE touching the switch, and switch
+  # calls use continue_on_error. The Eve strip occasionally drops a Matter
+  # command (2026-12-11 14:36: turn_on timed out, the run aborted before
+  # timer.start, and the cycle stopped for 17h). With this ordering a dropped
+  # command costs one phase; the next handoff retries. The watchdog below
+  # catches anything else that leaves both timers idle.
+
+  # ---------------------------------------------------------------------------
+  # Pump Cycle: ON timer finished -> start OFF timer, turn pump off
   # ---------------------------------------------------------------------------
   - id: hydro_pump_on_finished
     alias: "Hydro Pump - ON Timer Finished"
@@ -188,9 +198,6 @@ automation:
         entity_id: input_boolean.hydro_pump_enabled
         state: "on"
     actions:
-      - action: switch.turn_off
-        target:
-          entity_id: switch.hydroponic_pump
       - action: timer.start
         target:
           entity_id: timer.hydro_pump_off
@@ -202,9 +209,13 @@ automation:
             {% else %}
               {{ (states('input_number.hydro_pump_night_off') | int * 60) }}
             {% endif %}
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.upstairs_landing_hydroponic_garden_pump
 
   # ---------------------------------------------------------------------------
-  # Pump Cycle: OFF timer finished -> turn pump on, start ON timer
+  # Pump Cycle: OFF timer finished -> start ON timer, turn pump on
   # ---------------------------------------------------------------------------
   - id: hydro_pump_off_finished
     alias: "Hydro Pump - OFF Timer Finished"
@@ -219,9 +230,6 @@ automation:
         entity_id: input_boolean.hydro_pump_enabled
         state: "on"
     actions:
-      - action: switch.turn_on
-        target:
-          entity_id: switch.hydroponic_pump
       - action: timer.start
         target:
           entity_id: timer.hydro_pump_on
@@ -233,6 +241,10 @@ automation:
             {% else %}
               {{ (states('input_number.hydro_pump_night_on') | int * 60) }}
             {% endif %}
+      - action: switch.turn_on
+        continue_on_error: true
+        target:
+          entity_id: switch.upstairs_landing_hydroponic_garden_pump
 
   # ---------------------------------------------------------------------------
   # Master Toggle: Enable -> start the cycle
@@ -245,9 +257,6 @@ automation:
         entity_id: input_boolean.hydro_pump_enabled
         to: "on"
     actions:
-      - action: switch.turn_on
-        target:
-          entity_id: switch.hydroponic_pump
       - action: timer.start
         target:
           entity_id: timer.hydro_pump_on
@@ -259,6 +268,10 @@ automation:
             {% else %}
               {{ (states('input_number.hydro_pump_night_on') | int * 60) }}
             {% endif %}
+      - action: switch.turn_on
+        continue_on_error: true
+        target:
+          entity_id: switch.upstairs_landing_hydroponic_garden_pump
 
   # ---------------------------------------------------------------------------
   # Master Toggle: Disable -> stop everything
@@ -271,42 +284,48 @@ automation:
         entity_id: input_boolean.hydro_pump_enabled
         to: "off"
     actions:
+      - action: timer.cancel
+        target:
+          entity_id:
+            - timer.hydro_pump_on
+            - timer.hydro_pump_off
       - action: switch.turn_off
+        continue_on_error: true
         target:
-          entity_id: switch.hydroponic_pump
-      - action: timer.cancel
-        target:
-          entity_id: timer.hydro_pump_on
-      - action: timer.cancel
-        target:
-          entity_id: timer.hydro_pump_off
+          entity_id: switch.upstairs_landing_hydroponic_garden_pump
 
   # ---------------------------------------------------------------------------
-  # HA Restart Recovery: Resume cycle if enabled
+  # Watchdog + HA restart recovery: restart the cycle if it has stalled
   # ---------------------------------------------------------------------------
-  # The timers have restore: true, so they resume on restart.
-  # This handles the edge case where HA restarts while the pump is
-  # supposed to be on but no timer is active (e.g., crash during transition).
+  # Fires on HA start and every 5 minutes. If the pump is enabled but both
+  # timers have been idle for 2+ minutes, nothing will ever advance the cycle,
+  # so start it again from the ON phase. The 2-minute "for" keeps it clear of
+  # normal handoffs, where one timer goes idle and the other starts in the
+  # same second.
   - id: hydro_pump_startup_recovery
-    alias: "Hydro Pump - Startup Recovery"
+    alias: "Hydro Pump - Watchdog"
     mode: single
     triggers:
       - trigger: homeassistant
         event: start
+      - trigger: time_pattern
+        minutes: "/5"
     conditions:
       - condition: state
         entity_id: input_boolean.hydro_pump_enabled
         state: "on"
       - condition: state
-        entity_id: timer.hydro_pump_on
+        entity_id:
+          - timer.hydro_pump_on
+          - timer.hydro_pump_off
         state: "idle"
-      - condition: state
-        entity_id: timer.hydro_pump_off
-        state: "idle"
+        for: "00:02:00"
     actions:
-      - action: switch.turn_on
-        target:
-          entity_id: switch.hydroponic_pump
+      - action: logbook.log
+        data:
+          name: "Hydro Pump Watchdog"
+          message: "Both cycle timers idle while enabled; restarting cycle"
+          entity_id: switch.upstairs_landing_hydroponic_garden_pump
       - action: timer.start
         target:
           entity_id: timer.hydro_pump_on
@@ -318,6 +337,10 @@ automation:
             {% else %}
               {{ (states('input_number.hydro_pump_night_on') | int * 60) }}
             {% endif %}
+      - action: switch.turn_on
+        continue_on_error: true
+        target:
+          entity_id: switch.upstairs_landing_hydroponic_garden_pump
 
   # ---------------------------------------------------------------------------
   # Light: Turn on at scheduled time
@@ -334,8 +357,9 @@ automation:
         state: "on"
     actions:
       - action: switch.turn_on
+        continue_on_error: true
         target:
-          entity_id: switch.hydro_light
+          entity_id: switch.upstairs_landing_hydroponic_garden_light
 
   # ---------------------------------------------------------------------------
   # Light: Turn off at scheduled time
@@ -352,8 +376,9 @@ automation:
         state: "on"
     actions:
       - action: switch.turn_off
+        continue_on_error: true
         target:
-          entity_id: switch.hydro_light
+          entity_id: switch.upstairs_landing_hydroponic_garden_light
 
   # ---------------------------------------------------------------------------
   # Light: Toggle enabled -> sync actual light state
@@ -378,9 +403,11 @@ automation:
                   {{ on_time <= now_time < off_time }}
             sequence:
               - action: switch.turn_on
+                continue_on_error: true
                 target:
-                  entity_id: switch.hydro_light
+                  entity_id: switch.upstairs_landing_hydroponic_garden_light
         default:
           - action: switch.turn_off
+            continue_on_error: true
             target:
-              entity_id: switch.hydro_light
+              entity_id: switch.upstairs_landing_hydroponic_garden_light
